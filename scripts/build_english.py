@@ -51,7 +51,7 @@ ATTRS = {'alt', 'title', 'placeholder', 'aria-label', 'aria-description',
          'data-tooltip', 'data-tooltip-content', 'data-original-title', 'data-loading-text',
          'data-error-text', 'data-success-text', 'data-message', 'data-help', 'data-empty-message'}
 META = {'description', 'og:title', 'og:description', 'twitter:title', 'twitter:description'}
-URL_ATTRS = {'href', 'src', 'poster', 'action', 'data-src', 'data-poster'}
+URL_ATTRS = {'href', 'src', 'poster', 'action', 'data-src', 'data-poster', 'data-image'}
 ATTR_RE = re.compile(r'''(?P<name>[\w:-]+)\s*=\s*(?P<q>["'])(?P<value>.*?)(?P=q)''', re.S)
 SPANISH = re.compile(r'[áéíóúüñ¿¡]|\b(?:el|la|los|las|del|para|por|con|sin|una|uno|su|sus|tu|tus|que|desde|hasta|selecciona|seleccione|enviar|enviando|enviado|nombre|correo|empresa|teléfono|telefono|ciudad|estado|país|pais|mensaje|buscar|cerrar|abrir|cargar|cargando|ver|descargar|todos|todas|ninguno|ninguna|no|sí|si|inicio|volver|siguiente|anterior|proyectos|proyecto|servicios|servicio|ingeniería|mantenimiento|soluciones|vacantes|ubicación|requerido|requerida|contacto|cantidad|precio|total|subtotal|producto|productos|carrito|comprar|cotizar|cotización|acepto|aceptar|aviso|privacidad|tensión|potencia|cable|cables|equipo|equipos|capacidad|sector|fecha|cliente|aplicar|limpiar|filtros|filtro|resultados|resultado|detalle|detalles|disponible|disponibles|error|completa|intenta|revisa|escribe|ingresa|adjunta|opcional|obligatorio|obligatoria)\b', re.I)
 SPANISH_EXTRA = re.compile(r'\b(?:sistemas?|suministros?|sincronia|cogeneracion|monitoreo|bombeo|puesta|tierra|tierras|relaves|almacenamiento|seguridad|acceso|sobre|sobrecalentamiento|sobrecarga|sobrecorriente|salida|sobredimensionamiento|solar|fotovoltaica|soldada|longitudinalmente|solicitar|solicita|solicitamos|solicitado|siempre|significado|pago|pagos|cerrado|abierto|armadura|sugerencias|canal|canales|sede|oficina|ambiente|paso|pasos|carrera|tipo|tipos|cuerpo|cuerpos|materiales|cobre|aluminio|acero|negro|rojo|azul|verde|amarillo|blanco|naranja|gris|etapa|emergencia|plantas?|sustentable|distribucion|aislamiento|conductor|conductores|tendido|maniobra|maniobras|tableros?|tablero|celda|celdas|transformadores?|motores?|protecciones|estudios?|normas?|pruebas|aceite|humedad|acidez|buenas|buena|buen|bien|regular|malo|mala|riesgo|critico|critica|alta|baja|alto|bajo|media|medio|todas?|todos?|terminado|proceso|tecnico|tecnica|aplicaciones?|arranque|generadores?|compra|costo|ahorro|anual|anuales|mensual|mes|meses|carga|cargas|tasa|tasa|tamaño|tamano|ancho|alto|largo|lugar|fuera|dentro|reintentar|gracias|sostenibilidad|sustentabilidad|resumen|operacion|operaciones|apertura|cierre|potencia|datos|orientacion|capacitores|fuente|confiabilidad|calidad|entrega|condiciones|necesitas|nosotros|procura|energia|tiempo|gobierno|ciencia|salud|empleo|exterior|interior|equipamiento|entorno|ramal|ramales|longitud|fases|fase|año|horas?|hora|dia|dias|fabricante|marca|marcas|familias?|categoria|unidades?|seccion|velocidad|regenerativo|variadores?|referencia|alcance|certificado|conectada|desconectada|conectado|desconectado)\b', re.I)
@@ -219,7 +219,7 @@ def route(value, asset=False):
     return value
 
 
-def css_urls(text):
+def _document_css_urls(text):
     return re.sub(r'''url\(\s*(["']?)([^)'"\s]+)\1\s*\)''',
                   lambda m: 'url(' + m[1] + route(m[2], True) + m[1] + ')', text)
 
@@ -233,6 +233,76 @@ def js_human(value):
     if re.fullmatch(r'[a-z]+(?:[-_][a-z0-9]+)+', value):
         return False
     return ' ' in value or bool(re.search(r'[áéíóúñ¿¡]', value))
+
+
+
+# Custom properties used by shared stylesheets at the site root.
+ROOT_CSS_IMAGE_VARIABLES = {
+    '--corp-hero-img',
+    '--equip-hero-img',
+    '--priv-hero-img',
+}
+
+ROOT_HERO_IMAGE_VARIABLES = {
+    '--hero-image',
+    '--hero-image-m',
+}
+
+
+def css_urls(text, *, classes=(), stylesheet=False):
+    """Translate image URLs according to their known CSS consumer.
+
+    Shared root CSS resolves substituted URLs from the stylesheet.
+    Document CSS and inner hero frames resolve from the English HTML.
+    Keep the default document-relative behavior for unknown contexts.
+    """
+    classes = set(classes)
+
+    external = set(ROOT_CSS_IMAGE_VARIABLES)
+
+    if 'hero--photo' in classes and 'hero__frame' not in classes:
+        external.update(ROOT_HERO_IMAGE_VARIABLES)
+
+    # A style block can contain root-level configuration variables,
+    # but ordinary hero variables may have internal consumers.
+    # Do not assume every --hero-image is externally consumed.
+    if stylesheet:
+        external = set(ROOT_CSS_IMAGE_VARIABLES)
+
+    pattern = re.compile(
+        r"(?P<decl>--[\w-]+\s*:\s*)"
+        r"url\(\s*(?P<quote>['\"]?)"
+        r"(?P<url>[^)'\"\s]+)"
+        r"(?P=quote)\s*\)"
+    )
+
+    preserved = []
+
+    def protect(match):
+        variable = match['decl'].split(':', 1)[0].strip()
+        url = match['url']
+
+        if variable not in external:
+            return match[0]
+
+        if not url.startswith('assets/'):
+            return match[0]
+
+        marker = '__VMS_ROOT_CSS_URL_' + str(len(preserved)) + '__'
+
+        assert marker not in text
+
+        preserved.append((marker, match[0]))
+        return marker
+
+    protected = pattern.sub(protect, text)
+    result = _document_css_urls(protected)
+
+    for marker, declaration in preserved:
+        assert result.count(marker) == 1
+        result = result.replace(marker, declaration, 1)
+
+    return result
 
 
 def javascript(text, tr):
@@ -355,7 +425,7 @@ class Document(HTMLParser):
             else:
                 value = javascript(raw, self.tr)
         elif self.mode == 'style':
-            value = css_urls(raw)
+            value = css_urls(raw, stylesheet=True)
         else:
             value = self.tr(raw, escape=True)
         self.edits.append((start, end, value))
@@ -383,10 +453,10 @@ class Document(HTMLParser):
                     return m[0]
                 value = route(value)
             elif name == 'style':
-                value = css_urls(value)
+                value = css_urls(value, classes=attrdict.get('class', '').split())
             elif name.startswith('on'):
                 value = html.escape(javascript(html.unescape(value), self.tr), quote=True)
-            elif name == 'srcset':
+            elif name in {'srcset', 'imagesrcset'}:
                 value = re.sub(r'(^|,\s*)(\S+)', lambda s: s[1]+route(s[2]), value)
             return m['name'] + '=' + quote + value + quote
         raw = ATTR_RE.sub(replace, raw)
@@ -439,11 +509,267 @@ class Document(HTMLParser):
         return result
 
 
+
+def split_mixed_hero_urls(text):
+    """Separate document-local photo hero overrides from root CSS.
+
+    The shared stylesheet consumes --hero-image relative to its
+    own location. An embedded photo hero override consumes the
+    same property relative to the English HTML document.
+
+    Preserve the original shared variable and add a document-local
+    equivalent only when this known mixed-consumer pattern exists.
+    """
+    style_pattern = re.compile(
+        r'(<style\b[^>]*>)(.*?)(</style\s*>)',
+        re.I | re.S
+    )
+
+    rule_pattern = re.compile(
+        r'(?P<selector>[^{}]+)\{(?P<body>[^{}]*)\}'
+    )
+
+    variable_pattern = re.compile(
+        r'var\(\s*--hero-image(?=\s*[,)])'
+    )
+
+    # The closing parenthesis in the lookahead is not consumed.
+    changed_rules = 0
+
+    def rewrite_style(match):
+        nonlocal changed_rules
+
+        def rewrite_rule(rule):
+            nonlocal changed_rules
+
+            selector = rule['selector']
+
+            if not re.search(
+                r'(?:\.hero|#[\w-]+)\.hero--fade-left::before\b',
+                selector
+            ):
+                return rule[0]
+
+            body, count = variable_pattern.subn(
+                'var(--hero-image-local',
+                rule['body']
+            )
+
+            changed_rules += count
+
+            return selector + '{' + body + '}'
+
+        body = rule_pattern.sub(
+            rewrite_rule, match[2]
+        )
+
+        return match[1] + body + match[3]
+
+    result = style_pattern.sub(rewrite_style, text)
+
+    if not changed_rules:
+        return text
+
+    tag_pattern = re.compile(
+        r'<[a-zA-Z][^<>]*>',
+        re.S
+    )
+
+    class_pattern = re.compile(
+        r'\bclass\s*=\s*(["\'])(.*?)\1',
+        re.S
+    )
+
+    style_attr_pattern = re.compile(
+        r'\bstyle\s*=\s*(["\'])(.*?)\1',
+        re.S
+    )
+
+    image_pattern = re.compile(
+        r'(?<![\w-])--hero-image\s*:\s*'
+        r'url\(\s*(?P<q>["\']?)'
+        r'(?P<url>assets/[^)\'"\s]+)'
+        r'(?P=q)\s*\)'
+    )
+
+    changed_elements = 0
+
+    def rewrite_tag(match):
+        nonlocal changed_elements
+
+        tag = match[0]
+        class_match = class_pattern.search(tag)
+
+        if not class_match:
+            return tag
+
+        classes = set(class_match[2].split())
+
+        if not {
+            'hero', 'hero--photo', 'hero--fade-left'
+        }.issubset(classes):
+            return tag
+
+        style_match = style_attr_pattern.search(tag)
+
+        if not style_match:
+            return tag
+
+        value = style_match[2]
+
+        if '--hero-image-local:' in value:
+            changed_elements += 1
+            return tag
+
+        def duplicate(image):
+            nonlocal changed_elements
+
+            changed_elements += 1
+
+            quote = image['q']
+            local = route(image['url'], True)
+
+            return (
+                image[0]
+                + ';--hero-image-local:url('
+                + quote + local + quote + ')'
+            )
+
+        value = image_pattern.sub(
+            duplicate, value
+        )
+
+        start, end = style_match.span(2)
+
+        return tag[:start] + value + tag[end:]
+
+    result = tag_pattern.sub(rewrite_tag, result)
+
+    if not changed_elements:
+        # No matching relative photo hero declaration:
+        # preserve the original document rather than
+        # introducing an unresolved custom property.
+        return text
+
+    return result
+
+
+
+def split_privacy_hero_urls(text):
+    """Separate embedded CSS URLs from shared CSS URLs."""
+    variable = "--priv-hero-img"
+    local_variable = "--priv-hero-img-local"
+
+    if local_variable in text:
+        return text
+
+    style_pattern = re.compile(
+        r"(<style\b[^>]*>)(.*?)(</style\s*>)",
+        re.I | re.S
+    )
+
+    declaration_pattern = re.compile(
+        r"(?P<decl>--priv-hero-img\s*:\s*)"
+        r"url\(\s*(?P<quote>['\"]?)"
+        r"(?P<url>assets/[^)'\"\s]+)"
+        r"(?P=quote)\s*\)"
+    )
+
+    rule_pattern = re.compile(
+        r"(?P<selector>[^{}]+)"
+        r"\{(?P<body>[^{}]*)\}",
+        re.S
+    )
+
+    consumer_pattern = re.compile(
+        r"#[\w-]+\.privacy-hero::before\b"
+    )
+
+    reference_pattern = re.compile(
+        r"var\(\s*--priv-hero-img(?=\s*[,)] )"
+        .replace(" ", "")
+    )
+
+    blocks = list(style_pattern.finditer(text))
+
+    definitions = [
+        match
+        for block in blocks
+        for match in declaration_pattern.finditer(
+            block.group(2)
+        )
+    ]
+
+    consumers = [
+        rule
+        for block in blocks
+        for rule in rule_pattern.finditer(
+            block.group(2)
+        )
+        if consumer_pattern.search(
+            rule.group("selector")
+        )
+        and reference_pattern.search(
+            rule.group("body")
+        )
+    ]
+
+    if not consumers:
+        return text
+
+    if not definitions:
+        return text
+
+    def add_local(match):
+        url = route(match.group("url"), True)
+        return (
+            match.group(0)
+            + ";"
+            + local_variable
+            + ":url('"
+            + url
+            + "')"
+        )
+
+    def replace_rule(match):
+        selector = match.group("selector")
+        body = match.group("body")
+
+        if consumer_pattern.search(selector):
+            body = reference_pattern.sub(
+                "var(" + local_variable,
+                body
+            )
+
+        return selector + "{" + body + "}"
+
+    def replace_block(match):
+        css = declaration_pattern.sub(
+            add_local, match.group(2)
+        )
+
+        css = rule_pattern.sub(
+            replace_rule, css
+        )
+
+        return (
+            match.group(1)
+            + css
+            + match.group(3)
+        )
+
+    return style_pattern.sub(replace_block, text)
+
+
 def transform_html(text, tr, fragment=False):
     doc = Document(text, tr, fragment)
     doc.feed(text)
     doc.close()
-    return doc.result()
+    result = doc.result()
+    if not fragment:
+        result = split_mixed_hero_urls(result)
+        result = split_privacy_hero_urls(result)
+    return result
 
 
 def sources(tr, write=False):

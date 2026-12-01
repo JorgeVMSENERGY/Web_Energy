@@ -13212,7 +13212,7 @@
   "Variadores AT27": "AT27 variants",
   "Variadores MV": "VM variants",
   "Variadores SD": "SD variants",
-  "Variadores Triol": "Triol variants",
+  "Variadores Triol": "Triol drives",
   "Variadores Triol AT24": "Triol AT24 variants",
   "Variadores Triol AT24 con inventario propio en México": "Triol AT24 variants with own inventory in Mexico",
   "Variadores Triol AT24 disponibles con cotización directa": "Triol AT24 variants available with direct quote",
@@ -13385,9 +13385,9 @@
   "Ver ingeniería →": "See engineering →",
   "Ver la tabla completa del PV1-F": "See the full table of PV1-F",
   "Ver la tabla completa del grado seleccionado": "See the full table of the selected grade",
-  "Ver landing": "See the www.tttt",
-  "Ver landing comercial": "See Commercial Landmark",
-  "Ver landing page CCM completa": "See Full CCM website",
+  "Ver landing": "View page",
+  "Ver landing comercial": "View commercial page",
+  "Ver landing page CCM completa": "View full MCC page",
   "Ver los 220 proyectos": "See the 220 projects",
   "Ver líneas": "View Lines",
   "Ver mantenimiento": "View maintenance",
@@ -15607,5 +15607,8 @@
   "➔ Solución ESS recomendada": "• Recommended ESS solution",
   "💰 Ahorro mensual total:": ", Total monthly savings:",
   "📊 Ahorro por período:": ", Savings per period:",
-  "🔌 BESS requerido:": ", BESS required:"
+  "🔌 BESS requerido:": ", BESS required:",
+  "Ver página": "View page",
+  "Ver página comercial": "View commercial page",
+  "Ver página completa de CCM": "View full MCC page"
 }
