@@ -59,22 +59,392 @@ class SeoContractTests(unittest.TestCase):
             with patch.object(build_seo_redirects, 'DATA', source), self.assertRaises(ValueError):
                 build_seo_redirects.render()
 
-    def test_sitemap_and_robots_byte_unchanged(self):
-        for name in ('sitemap.xml', 'robots.txt', 'infra/site/functions/redirects.js'):
+    def test_robots_and_legacy_redirects_byte_unchanged(self):
+        for name in ('robots.txt', 'infra/site/functions/redirects.js'):
             expected = git_read('show', BASE + ':' + name)
-            # Compare repository-normalized newlines as checkout may be CRLF.
-            self.assertEqual((ROOT / name).read_bytes().replace(b'\r\n', b'\n'), expected.replace(b'\r\n', b'\n'))
-        urls = [node.text for node in ET.fromstring((ROOT / 'sitemap.xml').read_bytes()).iter() if node.tag.endswith('}loc')]
-        self.assertEqual(len(urls), 174)
-        self.assertEqual(len(set(urls)), 174)
-        self.assertEqual(sum('/en/' in url for url in urls), 87)
-        for target in ('lp-celdas-media-tension.html', 'nosotros.html'):
+            self.assertEqual(
+                (ROOT / name).read_bytes().replace(b'\r\n', b'\n'),
+                expected.replace(b'\r\n', b'\n'),
+                name,
+            )
+
+    @staticmethod
+    def sitemap_entries(source):
+        from datetime import date
+        from urllib.parse import urlsplit
+
+        ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+        doc = ET.fromstring(source)
+
+        if doc.tag != ns + 'urlset':
+            raise ValueError('Invalid sitemap root')
+
+        entries = {}
+
+        for node in doc:
+            if node.tag != ns + 'url':
+                raise ValueError('Unexpected sitemap element')
+
+            locations = node.findall(ns + 'loc')
+
+            if len(locations) != 1:
+                raise ValueError('Expected exactly one loc per URL')
+
+            url = locations[0].text or ''
+            parsed = urlsplit(url)
+
+            if (
+                url != url.strip()
+                or parsed.scheme != 'https'
+                or parsed.netloc != 'vmsenergy.com'
+                or not parsed.path.startswith('/')
+                or parsed.query
+                or parsed.fragment
+                or not re.fullmatch(
+                    r'/[A-Za-z0-9_./-]*', parsed.path
+                )
+                or '//' in parsed.path
+                or any(
+                    part in {'.', '..'}
+                    for part in parsed.path.split('/')
+                )
+            ):
+                raise ValueError('Invalid sitemap URL: ' + url)
+
+            if url in entries:
+                raise ValueError('Duplicate sitemap URL: ' + url)
+
+            dates = node.findall(ns + 'lastmod')
+
+            if len(dates) > 1:
+                raise ValueError('Duplicate lastmod: ' + url)
+
+            if dates:
+                value = dates[0].text or ''
+
+                if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
+                    raise ValueError('Invalid lastmod: ' + url)
+
+                date.fromisoformat(value)
+
+            entries[url] = node
+
+        if not entries:
+            raise ValueError('Empty sitemap')
+
+        return entries
+
+    @staticmethod
+    def sitemap_file(url):
+        from urllib.parse import urlsplit
+
+        relative = urlsplit(url).path.lstrip('/')
+
+        if not relative or relative.endswith('/'):
+            relative += 'index.html'
+
+        if not relative.endswith('.html'):
+            raise ValueError('Non-HTML sitemap destination: ' + url)
+
+        return relative
+
+    @classmethod
+    def validate_sitemap(cls, source, protected, forbidden, read_page):
+        entries = cls.sitemap_entries(source)
+        urls = set(entries)
+        protected = set(protected)
+
+        removed = protected - urls
+
+        if removed:
+            raise ValueError(
+                'Protected URLs removed: ' + repr(sorted(removed))
+            )
+
+        blocked = urls & set(forbidden)
+
+        if blocked:
+            raise ValueError(
+                'Forbidden sitemap URLs: ' + repr(sorted(blocked))
+            )
+
+        added = urls - protected
+
+        for url in sorted(urls):
+            relative = cls.sitemap_file(url)
+
+            if not publishable(relative):
+                raise ValueError('Non-publishable URL: ' + url)
+
+            text = read_page(relative)
+
+            if text is None:
+                raise ValueError('Missing sitemap file: ' + relative)
+
+            # Preserve historical URLs without forcing an unrelated
+            # migration of existing canonical or hreflang metadata.
+            if url not in added:
+                continue
+
+            document = Document(text)
+            tags = document.tags
+
+            for tag, attrs in tags:
+                if tag != 'meta':
+                    continue
+
+                if (
+                    attrs.get('name', '').lower() in {
+                        'robots', 'googlebot'
+                    }
+                    and re.search(
+                        r'\b(?:noindex|none)\b',
+                        attrs.get('content', ''),
+                        re.I,
+                    )
+                ):
+                    raise ValueError('Non-indexable page: ' + url)
+
+                if attrs.get('http-equiv', '').lower() == 'refresh':
+                    raise ValueError('Meta refresh page: ' + url)
+
+            canonicals = [
+                attrs.get('href')
+                for tag, attrs in tags
+                if tag == 'link'
+                and attrs.get('rel', '').lower() == 'canonical'
+            ]
+
+            if canonicals != [url]:
+                raise ValueError('Invalid canonical: ' + url)
+
+            language = 'en' if relative.startswith('en/') else 'es-MX'
+
+            languages = [
+                attrs.get('lang')
+                for tag, attrs in tags
+                if tag == 'html'
+            ]
+
+            if languages != [language]:
+                raise ValueError('Invalid HTML language: ' + url)
+
+            alternates = [
+                (
+                    attrs.get('hreflang'),
+                    attrs.get('href'),
+                )
+                for tag, attrs in tags
+                if tag == 'link'
+                and attrs.get('rel', '').lower() == 'alternate'
+                and 'hreflang' in attrs
+            ]
+
+            mapping = dict(alternates)
+
+            if len(mapping) != len(alternates):
+                raise ValueError('Duplicate hreflang: ' + url)
+
+            if set(mapping) != {'es-MX', 'en', 'x-default'}:
+                raise ValueError('Incomplete hreflang: ' + url)
+
+            if mapping[language] != url:
+                raise ValueError('Invalid self hreflang: ' + url)
+
+            if mapping['x-default'] != mapping['es-MX']:
+                raise ValueError('Invalid x-default: ' + url)
+
+            es_url = mapping['es-MX']
+            en_url = mapping['en']
+
+            if (
+                es_url == en_url
+                or not es_url.startswith('https://vmsenergy.com/')
+                or es_url.startswith('https://vmsenergy.com/en/')
+                or not en_url.startswith('https://vmsenergy.com/en/')
+                or es_url not in urls
+                or en_url not in urls
+            ):
+                raise ValueError('Missing bilingual pair: ' + url)
+
+            other = en_url if language == 'es-MX' else es_url
+            other_text = read_page(cls.sitemap_file(other))
+
+            if other_text is None:
+                raise ValueError('Missing counterpart: ' + other)
+
+            other_tags = Document(other_text).tags
+
+            reciprocal = [
+                (a.get('hreflang'), a.get('href'))
+                for t, a in other_tags
+                if t == 'link'
+                and a.get('rel', '').lower() == 'alternate'
+                and 'hreflang' in a
+            ]
+
+            if (
+                len(reciprocal) != len(alternates)
+                or dict(reciprocal) != mapping
+            ):
+                raise ValueError('Non-reciprocal hreflang: ' + url)
+
+        return urls
+
+    def test_sitemap_semantic_contract(self):
+        import os
+
+        historical = self.sitemap_entries(
+            git_read('show', BASE + ':sitemap.xml')
+        )
+
+        self.assertEqual(len(historical), 174)
+
+        current_base = os.environ.get('BASE_SHA') or BASE
+
+        if not re.fullmatch(r'[0-9a-fA-F]{40}', current_base):
+            self.fail('Invalid BASE_SHA')
+
+        previous = self.sitemap_entries(
+            git_read('show', current_base + ':sitemap.xml')
+        )
+
+        protected = set(historical) | set(previous)
+
+        forbidden = {
+            '404.html',
+            'directorio.html',
+            'aviso-privacidad.html',
+            'codigo-conducta.html',
+            'buzon-sugerencias.html',
+        }
+
+        rules = json.loads(
+            build_seo_redirects.DATA.read_text(encoding='utf-8')
+        )['redirects']
+
+        forbidden.update(key.lstrip('/') for key in rules)
+
+        forbidden = {
+            'https://vmsenergy.com/' + name
+            for name in forbidden
+        }
+
+        def read_page(relative):
+            path = ROOT / relative
+
+            if not path.is_file():
+                return None
+
+            return path.read_text(encoding='utf-8-sig')
+
+        urls = self.validate_sitemap(
+            (ROOT / 'sitemap.xml').read_bytes(),
+            protected,
+            forbidden,
+            read_page,
+        )
+
+        for target in (
+            'lp-celdas-media-tension.html',
+            'nosotros.html',
+        ):
             self.assertIn('https://vmsenergy.com/' + target, urls)
-        forbidden = ['404.html', 'directorio.html', 'aviso-privacidad.html', 'codigo-conducta.html', 'buzon-sugerencias.html']
-        rules = json.loads(build_seo_redirects.DATA.read_text(encoding='utf-8'))['redirects']
-        forbidden += [key.lstrip('/') for key in rules]
-        for name in forbidden:
-            self.assertNotIn('https://vmsenergy.com/' + name, urls)
+
+    def test_dynamic_sitemap_accepts_new_bilingual_pages(self):
+        es = 'https://vmsenergy.com/example.html'
+        en = 'https://vmsenergy.com/en/example.html'
+
+        def page(url, lang):
+            return (
+                f'<html lang="{lang}"><head>'
+                f'<link rel="canonical" href="{url}">'
+                f'<link rel="alternate" hreflang="es-MX" href="{es}">'
+                f'<link rel="alternate" hreflang="en" href="{en}">'
+                f'<link rel="alternate" hreflang="x-default" href="{es}">'
+                '</head><body>Example</body></html>'
+            )
+
+        def sitemap(urls, lastmod='2026-11-30'):
+            return (
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                + ''.join(
+                    f'<url><loc>{url}</loc><lastmod>{lastmod}</lastmod></url>'
+                    for url in urls
+                )
+                + '</urlset>'
+            )
+
+        pages = {
+            'example.html': page(es, 'es-MX'),
+            'en/example.html': page(en, 'en'),
+        }
+
+        for date in ('2026-11-29', '2026-11-30'):
+            self.assertEqual(
+                self.validate_sitemap(
+                    sitemap([es, en], date),
+                    set(),
+                    set(),
+                    pages.get,
+                ),
+                {es, en},
+            )
+
+        cases = [
+            ('duplicate-url', sitemap([es, en, es]), set(), set(), pages),
+            ('removed-url', sitemap([es]), {es, en}, set(), pages),
+            ('missing-pair', sitemap([es]), set(), set(), pages),
+            ('forbidden-url', sitemap([es, en]), set(), {es}, pages),
+            ('missing-file', sitemap([es, en]), set(), set(), {
+                'example.html': pages['example.html'],
+            }),
+            ('invalid-date', sitemap([es, en], '2026-02-30'), set(), set(), pages),
+            ('foreign-host', sitemap([es, 'https://evil.example/en.html']),
+                set(), set(), pages),
+            ('query-string', sitemap([es + '?utm_source=test', en]),
+                set(), set(), pages),
+        ]
+
+        mutations = {
+            'noindex': pages['example.html'].replace(
+                '</head>', '<meta name="robots" content="noindex,follow"></head>'
+            ),
+            'wrong-canonical': pages['example.html'].replace(
+                f'rel="canonical" href="{es}"',
+                f'rel="canonical" href="{en}"',
+            ),
+            'wrong-language': pages['example.html'].replace(
+                'lang="es-MX"', 'lang="en"', 1
+            ),
+            'missing-hreflang': pages['example.html'].replace(
+                f'<link rel="alternate" hreflang="en" href="{en}">', ''
+            ),
+            'duplicate-hreflang': pages['example.html'].replace(
+                '</head>',
+                f'<link rel="alternate" hreflang="en" href="{en}"></head>',
+            ),
+            'wrong-x-default': pages['example.html'].replace(
+                f'hreflang="x-default" href="{es}"',
+                f'hreflang="x-default" href="{en}"',
+            ),
+            'meta-refresh': pages['example.html'].replace(
+                '</head>', '<meta http-equiv="refresh" content="0"></head>'
+            ),
+        }
+
+        for label, modified in mutations.items():
+            cases.append((
+                label, sitemap([es, en]), set(), set(),
+                dict(pages, **{'example.html': modified}),
+            ))
+
+        for label, xml, protected, forbidden, files in cases:
+            with self.subTest(case=label):
+                with self.assertRaises(ValueError):
+                    self.validate_sitemap(
+                        xml, protected, forbidden, files.get
+                    )
 
     def test_404_is_bilingual_unindexed_and_assets_are_root_relative(self):
         text = (ROOT / '404.html').read_text(encoding='utf-8')
