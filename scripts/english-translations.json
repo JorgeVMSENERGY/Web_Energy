@@ -15610,5 +15610,13 @@
   "🔌 BESS requerido:": ", BESS required:",
   "Ver página": "View page",
   "Ver página comercial": "View commercial page",
-  "Ver página completa de CCM": "View full MCC page"
+  "Ver página completa de CCM": "View full MCC page",
+  "Generación Eléctrica Industrial": "Industrial Power Generation",
+  "¿Aún no sabe qué esquema necesita?": "Not sure which power generation configuration you need?",
+  "Compare respaldo, generación propia, cogeneración e híbridos →": "Compare backup power, on-site generation, cogeneration and hybrid systems →",
+  "EPC de iluminación industrial: diseño luminotécnico, suministro e instalación. Proyectos desde $1,000,000 MXN. LED high-bay y low-bay. Plantas, bodegas y exteriores en México.": "EPC for industrial lighting: lighting design, supply and installation. Projects from $1,000,000 MXN. High-bay and low-bay LED lighting. Plants, warehouses and outdoor areas in Mexico.",
+  "Diseño luminotécnico por áreas, niveles de iluminación y selección de tecnología para cada proceso: luminarias LED high-bay para naves de techo alto, low-bay para alturas menores, lineales y de exterior.": "Lighting design by area, illuminance levels and technology selection for each process: high-bay LED luminaires for high-ceiling industrial buildings, low-bay luminaires for lower mounting heights, linear luminaires and outdoor lighting.",
+  "Sí. Entregamos el estudio con valores de lux medidos por zona de trabajo, plano fotométrico modelado en DIALux o Relux, y programa de mantenimiento según la norma.": "Yes. We provide a study with measured lux values for each work area, a photometric plan modeled in DIALux or Relux, and a maintenance program in accordance with the standard.",
+  "¿Qué diferencia hay entre una luminaria high-bay y una low-bay?": "What is the difference between high-bay and low-bay luminaires?",
+  "La altura de montaje. Las high-bay se usan en naves, almacenes y plantas con techos altos, en general a partir de unos 6 m, y concentran el haz para que los lux lleguen al piso de trabajo; las low-bay se usan en alturas menores, como talleres y áreas de proceso, con una distribución más amplia que evita el deslumbramiento. La selección final sale del cálculo luminotécnico de cada área: altura, nivel de iluminación que exige la NOM-025-STPS, grado IP e IK.": "Mounting height. High-bay luminaires are used in industrial buildings, warehouses and plants with high ceilings, generally from about 6 m, and concentrate the light beam to achieve the required illuminance at the work floor. Low-bay luminaires are used at lower mounting heights, such as workshops and process areas, with a wider light distribution that reduces glare. Final selection is based on the lighting calculations for each area: mounting height, illuminance required by NOM-025-STPS, and IP and IK ratings."
 }
