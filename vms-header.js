@@ -29,6 +29,13 @@
     document.head.appendChild(languageScript);
   }
 
+  if (!document.querySelector('script[src$="vms-aviso.js"]')) {
+    var noticeScript = document.createElement('script');
+    noticeScript.src = new URL('vms-aviso.js', document.currentScript.src).href;
+    noticeScript.defer = true;
+    document.head.appendChild(noticeScript);
+  }
+
   var header = document.querySelector('.site-header');
   if (!header) return;
 
