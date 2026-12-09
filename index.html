@@ -5819,5 +5819,43 @@ document.addEventListener('error', function(e){
   start();
 })();
 </script>
+<script id="home-popup-runtime">
+(function () {
+  var en = /^en/i.test(document.documentElement.lang || '');
+  var closeLabel = en ? 'Close' : 'Cerrar';
+  var style = document.createElement('style');
+  style.textContent =
+    '.home-popup{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7)}' +
+    '.home-popup[hidden]{display:none}' +
+    '.home-popup__box{position:relative;max-width:min(92vw,900px);max-height:92vh}' +
+    '.home-popup__img{display:block;max-width:100%;max-height:92vh;width:auto;height:auto;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}' +
+    '.home-popup__close{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:#111;font:700 22px/36px Arial,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}';
+  document.head.appendChild(style);
+
+  var overlay = document.createElement('div');
+  overlay.className = 'home-popup';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'VMS Energy');
+  overlay.innerHTML =
+    '<div class="home-popup__box">' +
+    '<button type="button" class="home-popup__close" aria-label="' + closeLabel + '">&times;</button>' +
+    '<img class="home-popup__img" src="/Multimedia%20(3).jpg" alt="VMS Energy">' +
+    '</div>';
+
+  function close() {
+    overlay.hidden = true;
+    document.removeEventListener('keydown', onKey);
+  }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay || e.target.classList.contains('home-popup__close')) close();
+  });
+  document.body.appendChild(overlay);
+  document.addEventListener('keydown', onKey);
+  overlay.querySelector('.home-popup__close').focus();
+})();
+</script>
 </body>
 </html>
