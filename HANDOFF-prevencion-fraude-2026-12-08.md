@@ -45,3 +45,15 @@ La cadena ya está traducida («Job scam prevention»). En copia aislada el buil
 
 ## Pruebas (copia aislada, local)
 `test_english.py` OK · `check_english_authoring.py` OK · `test_seo_contract.py` OK · `audit_english.py` sin errores · `audit_links.py` sin enlaces rotos nuevos · sin duplicados del enlace · revisión visual del pie estándar (escritorio/móvil) y del pie heredado. `validate_pr_diff.py` requiere `BASE_SHA`/`HEAD_SHA` del CI y no se ejecutó localmente.
+
+---
+
+# Entrega 3 (9 dic 2026): canal de denuncias
+
+Rama `hugo` sobre `333cd2a`. Sin commit.
+
+- `prevencion-fraude-laboral.html`: sección «Canal de denuncias» (`#denuncias`) con línea anónima +52 33 1407 5841 y +52 33 2184 6905 (llamada y WhatsApp vía `tel:` y `wa.me`), correo quejas-sugerencias@vmsenergy.com y QR al buzón; aviso de que esas líneas nunca piden dinero ni documentos; paso 5 del recuadro de afectados y nueva FAQ «¿Puedo denunciar sin dar mi nombre?» (también en FAQPage). Mediciones `data-cta="denuncia-*"`. Línea de denuncia 24 horas; horario de atención al público por oficina (Guadalajara L-V 9:00–18:00; Cd. del Carmen L-V 9:00–14:00 y 16:00–19:00).
+- `assets/img/integridad/qr-vms-buzon-sugerencias.png` (nuevo): QR verificado → https://vmsenergy.com/buzon-sugerencias.html.
+- `scripts/english-translations.json`: 23 cadenas nuevas, al final; cero pendientes nuevas (base 418 → 418).
+- Inglés: pendiente de generar por TI con el mismo procedimiento de `3f9d6a0` (solo cambia `en/prevencion-fraude-laboral.html` y `en/translations.js`). La rama `hugo` aún no incorpora `main` (`1e860a9`).
+- Pruebas en copia aislada con vista previa EN: 242 OK (19 omitidas), `check_english_authoring` OK, `audit_english` sin errores, sin imágenes rotas. Revisión visual escritorio/móvil.

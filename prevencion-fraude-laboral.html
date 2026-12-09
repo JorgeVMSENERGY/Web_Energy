@@ -141,7 +141,24 @@
     .pf-channel ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;color:#203754}
     .pf-channel a{color:var(--cobalt);font-weight:700;text-decoration:none}
     .pf-channel a:hover,.pf-channel a:focus-visible{text-decoration:underline}
+    .pf-offices{gap:12px !important}
+    .pf-offices strong{display:block;color:#12365f}
+    .pf-offices span{display:block;margin-top:4px;color:#4a5f79;font-size:.92rem}
     .pf-note{margin:18px 0 0;padding:14px 18px;border-left:3px solid #c2410c;background:#fff7ed;border-radius:0 10px 10px 0;color:#7c2d12}
+    .pf-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+    .pf-report__card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--cobalt);border-radius:16px;padding:20px;box-shadow:0 10px 24px rgba(8,28,54,.08)}
+    .pf-report__card h3{margin:0 0 10px;color:#12365f;font-size:1.12rem;line-height:1.25}
+    .pf-report__card p{margin:0 0 8px;color:#304869;font-size:.95rem}
+    .pf-report__lines{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+    .pf-report__lines li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .pf-report__num{font-weight:800;color:#12365f;min-width:150px}
+    .pf-report__lines a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;color:var(--cobalt);font-weight:700;font-size:.9rem;text-decoration:none}
+    .pf-report__lines a:hover,.pf-report__lines a:focus-visible{background:#e8f0fa}
+    .pf-report__mail{color:var(--cobalt);font-weight:800;word-break:break-all}
+    .pf-report__card--qr{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
+    .pf-report__card--qr img{width:120px;height:120px;border:1px solid var(--line);border-radius:10px;image-rendering:pixelated}
+    .pf-report__card--qr .btn{margin-top:4px}
+    @media (max-width:520px){.pf-report__num{flex-basis:100%;min-width:0}.pf-report__card--qr{grid-template-columns:1fr}}
     .pf-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;counter-reset:pf}
     .pf-steps li{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:44px 18px 18px;counter-increment:pf}
     .pf-steps li::before{content:counter(pf,decimal-leading-zero);position:absolute;top:14px;left:18px;color:var(--cobalt);font-weight:800;letter-spacing:.06em}
@@ -182,7 +199,7 @@
   {"@context": "https://schema.org", "@type": "WebPage", "name": "Prevención de fraude laboral — VMS Energy", "url": "https://vmsenergy.com/prevencion-fraude-laboral.html", "isPartOf": {"@id": "https://vmsenergy.com/"}, "description": "VMS Energy no cobra por contratarte. Verifica vacantes, conoce nuestros canales oficiales y reporta ofertas de empleo falsas que usen nuestro nombre."}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿VMS Energy cobra por algún trámite de contratación?", "acceptedAnswer": {"@type": "Answer", "text": "No. VMS Energy no cobra cuotas ni solicita pagos en ninguna etapa de su proceso de selección o contratación."}}, {"@type": "Question", "name": "¿Cómo sé si una vacante de VMS Energy es real?", "acceptedAnswer": {"@type": "Answer", "text": "Consulta nuestras vacantes vigentes en vmsenergy.com/carreras o en nuestro perfil oficial de OCC. Si la oferta no aparece ahí, escríbenos mediante el formulario de esta página y te confirmaremos si es auténtica antes de que envíes documentos."}}, {"@type": "Question", "name": "Me contactaron por WhatsApp a nombre de VMS Energy, ¿qué hago?", "acceptedAnswer": {"@type": "Answer", "text": "No envíes documentos ni dinero. Compara el número con los teléfonos de esta página y, si no coincide, repórtalo en el formulario con una captura de la conversación."}}, {"@type": "Question", "name": "Ya envié documentos o realicé un pago, ¿qué hago?", "acceptedAnswer": {"@type": "Answer", "text": "Suspende la comunicación, conserva toda la evidencia, avisa a tu banco si hubo una transferencia y presenta una denuncia ante las autoridades de tu estado. Repórtalo también con nosotros para documentar el caso."}}, {"@type": "Question", "name": "¿Qué hace VMS Energy con mi reporte?", "acceptedAnswer": {"@type": "Answer", "text": "Talento Humano valida la información y, si se trata de una posible suplantación, la turna a las áreas Jurídica y de Cumplimiento para solicitar el retiro del contenido y evaluar las acciones correspondientes. Tus datos se tratan conforme a nuestro Aviso de Privacidad."}}]}
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿VMS Energy cobra por algún trámite de contratación?", "acceptedAnswer": {"@type": "Answer", "text": "No. VMS Energy no cobra cuotas ni solicita pagos en ninguna etapa de su proceso de selección o contratación."}}, {"@type": "Question", "name": "¿Cómo sé si una vacante de VMS Energy es real?", "acceptedAnswer": {"@type": "Answer", "text": "Consulta nuestras vacantes vigentes en vmsenergy.com/carreras o en nuestro perfil oficial de OCC. Si la oferta no aparece ahí, escríbenos mediante el formulario de esta página y te confirmaremos si es auténtica antes de que envíes documentos."}}, {"@type": "Question", "name": "Me contactaron por WhatsApp a nombre de VMS Energy, ¿qué hago?", "acceptedAnswer": {"@type": "Answer", "text": "No envíes documentos ni dinero. Compara el número con los teléfonos de esta página y, si no coincide, repórtalo en el formulario con una captura de la conversación."}}, {"@type": "Question", "name": "Ya envié documentos o realicé un pago, ¿qué hago?", "acceptedAnswer": {"@type": "Answer", "text": "Suspende la comunicación, conserva toda la evidencia, avisa a tu banco si hubo una transferencia y presenta una denuncia ante las autoridades de tu estado. Repórtalo también con nosotros para documentar el caso."}}, {"@type": "Question", "name": "¿Puedo denunciar sin dar mi nombre?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Llama o escribe por WhatsApp a nuestra línea de denuncia anónima. El formulario de esta página pide un correo solo para poder responderte."}}, {"@type": "Question", "name": "¿Qué hace VMS Energy con mi reporte?", "acceptedAnswer": {"@type": "Answer", "text": "Talento Humano valida la información y, si se trata de una posible suplantación, la turna a las áreas Jurídica y de Cumplimiento para solicitar el retiro del contenido y evaluar las acciones correspondientes. Tus datos se tratan conforme a nuestro Aviso de Privacidad."}}]}
   </script>
   <link rel="alternate" hreflang="en" href="https://vmsenergy.com/en/prevencion-fraude-laboral.html" />
   <script src="vms-language.js" defer></script>
@@ -482,7 +499,6 @@
               <li><a href="mailto:contacto@vmsenergy.com">contacto@vmsenergy.com</a></li>
               <li><a href="tel:+523338130739">+52 33 3813 0739</a> · Guadalajara</li>
               <li><a href="tel:+529383814824">+52 938 381 4824</a> · Cd. del Carmen</li>
-              <li>Lunes a viernes, 9:00 a 18:00 h</li>
               <li>Nuestros correos institucionales terminan en @vmsenergy.com.</li>
             </ul>
           </div>
@@ -495,14 +511,48 @@
             </ul>
           </div>
           <div class="pf-channel">
-            <h3>Oficinas</h3>
-            <ul>
-              <li>C. Volcán Paricutín 1275, Colli Urbano, 45070 Zapopan, Jal.</li>
-              <li>Av. Camarón 25, Justo Sierra, 24114 Cd. del Carmen, Camp.</li>
+            <h3>Oficinas y horario de atención al público</h3>
+            <ul class="pf-offices">
+              <li><strong>Guadalajara</strong>C. Volcán Paricutín 1275, Colli Urbano, 45070 Zapopan, Jal.<span>Lunes a viernes, 9:00 a 18:00 h</span></li>
+              <li><strong>Cd. del Carmen</strong>Av. Camarón 25, Justo Sierra, 24114 Cd. del Carmen, Camp.<span>Lunes a viernes, 9:00 a 14:00 h y 16:00 a 19:00 h</span></li>
             </ul>
           </div>
         </div>
         <p class="pf-note">Si te contactan por WhatsApp, por mensaje directo o desde un número que no aparece en esta página, no envíes documentos ni dinero hasta confirmar la oferta con nosotros.</p>
+      </div>
+    </section>
+
+    <section id="denuncias" class="pf-section" aria-labelledby="pfReportTitle">
+      <div class="container">
+        <h2 id="pfReportTitle" class="pf-title">Canal de denuncias</h2>
+        <p class="pf-intro">Si identificaste una oferta de empleo falsa, un perfil que suplanta a VMS Energy o cualquier conducta contraria a nuestro Código de Ética, repórtalo por cualquiera de estos medios. Puedes hacerlo de forma anónima. Cada reporte se atiende con confidencialidad y sin represalias.</p>
+        <div class="pf-report">
+          <article class="pf-report__card">
+            <span class="pf-source__label">Llamadas y WhatsApp · 24 horas</span>
+            <h3>Línea de denuncia anónima</h3>
+            <ul class="pf-report__lines">
+              <li><span class="pf-report__num">+52 33 1407 5841</span><a href="tel:+523314075841" data-cta="denuncia-llamar-1">Llamar</a><a href="https://wa.me/523314075841" target="_blank" rel="noopener" data-cta="denuncia-whatsapp-1">WhatsApp</a></li>
+              <li><span class="pf-report__num">+52 33 2184 6905</span><a href="tel:+523321846905" data-cta="denuncia-llamar-2">Llamar</a><a href="https://wa.me/523321846905" target="_blank" rel="noopener" data-cta="denuncia-whatsapp-2">WhatsApp</a></li>
+            </ul>
+            <p>Disponible las 24 horas. No es necesario que te identifiques.</p>
+          </article>
+          <article class="pf-report__card">
+            <span class="pf-source__label">Correo</span>
+            <h3>Correo de denuncias</h3>
+            <p><a class="pf-report__mail" href="mailto:quejas-sugerencias@vmsenergy.com" data-cta="denuncia-correo">quejas-sugerencias@vmsenergy.com</a></p>
+            <p>Incluye capturas de pantalla, enlaces y los números o perfiles involucrados.</p>
+          </article>
+          <article class="pf-report__card pf-report__card--qr">
+            <img src="assets/img/integridad/qr-vms-buzon-sugerencias.png" alt="Código QR del buzón de quejas y sugerencias de VMS Energy" width="120" height="120" loading="lazy" decoding="async">
+            <div>
+              <span class="pf-source__label">Buzón</span>
+              <h3>Buzón de quejas y sugerencias</h3>
+              <p>Escanea el código o entra a vmsenergy.com/buzon-sugerencias.html</p>
+              <a class="btn btn--secondary" href="buzon-sugerencias.html" data-cta="denuncia-buzon">Ir al buzón</a>
+            </div>
+          </article>
+        </div>
+        <p class="pf-note">Estas líneas son exclusivas para recibir denuncias. VMS Energy nunca te pedirá dinero ni documentos a través de ellas. Para vacantes y procesos de selección, escribe a <a href="mailto:reclutamiento@vmsenergy.com">reclutamiento@vmsenergy.com</a>.</p>
       </div>
     </section>
 
@@ -532,7 +582,7 @@
               <li>Guarda capturas de pantalla, números telefónicos, enlaces y comprobantes.</li>
               <li>Si realizaste una transferencia, comunícate de inmediato con tu banco.</li>
               <li>Presenta tu denuncia ante la fiscalía o la policía cibernética de tu estado.</li>
-              <li>Reporta la publicación en la plataforma donde la viste y envíanos este formulario.</li>
+              <li>Reporta la publicación en la plataforma donde la viste y avísanos por el formulario o por nuestra <a href="#denuncias">línea de denuncia anónima</a>.</li>
             </ol>
           </aside>
           <form id="fraudReportForm" class="pf-form" novalidate
@@ -605,6 +655,10 @@
           <details>
             <summary>Ya envié documentos o realicé un pago, ¿qué hago?</summary>
             <p>Suspende la comunicación, conserva toda la evidencia, avisa a tu banco si hubo una transferencia y presenta una denuncia ante las autoridades de tu estado. Repórtalo también con nosotros para documentar el caso.</p>
+          </details>
+          <details>
+            <summary>¿Puedo denunciar sin dar mi nombre?</summary>
+            <p>Sí. Llama o escribe por WhatsApp a nuestra <a href="#denuncias">línea de denuncia anónima</a>. El formulario de esta página pide un correo solo para poder responderte.</p>
           </details>
           <details>
             <summary>¿Qué hace VMS Energy con mi reporte?</summary>
