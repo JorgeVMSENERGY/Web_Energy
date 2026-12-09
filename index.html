@@ -5840,7 +5840,10 @@ document.addEventListener('error', function(e){
   overlay.innerHTML =
     '<div class="home-popup__box">' +
     '<button type="button" class="home-popup__close" aria-label="' + closeLabel + '">&times;</button>' +
+    '<picture>' +
+    '<source media="(max-width: 767px)" srcset="/Comunicado%20oficial_%20alerta%20de%20empleo%20falso.jpg">' +
     '<img class="home-popup__img" src="/Multimedia%20(3).jpg" alt="VMS Energy">' +
+    '</picture>' +
     '</div>';
 
   function close() {
